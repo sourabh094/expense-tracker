@@ -2,7 +2,7 @@
   "name": "expense-tracker",
   "private": true,
   "version": "1.0.0",
-  "description": "Full-stack MERN Personal Money & Expense Tracker",
+  "description": "Full-stack PERN Personal Money & Expense Tracker",
   "scripts": {
     "install:all": "npm --prefix server install && npm --prefix client install",
     "dev:server": "npm --prefix server run dev",

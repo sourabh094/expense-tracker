@@ -1,11 +1,9 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
-import { MongoMemoryServer } from 'mongodb-memory-server';
 import { connectDB, disconnectDB } from '../src/config/db.js';
 import { createApp } from '../src/app.js';
 
-let mongod;
 let app;
 let tokenA;
 let tokenB;
@@ -18,19 +16,20 @@ before(async () => {
   process.env.JWT_SECRET = 'test_secret_key_for_automated_verification_only_12345';
   process.env.JWT_EXPIRES_IN = '1d';
 
-  mongod = await MongoMemoryServer.create();
-  await connectDB(mongod.getUri());
+  if (!process.env.TEST_DATABASE_URL) {
+    throw new Error('Set TEST_DATABASE_URL to a dedicated disposable PostgreSQL database before running tests.');
+  }
+  await connectDB(process.env.TEST_DATABASE_URL);
+  const { query } = await import('../src/config/db.js');
+  await query('TRUNCATE transactions, users RESTART IDENTITY CASCADE');
   app = createApp();
 });
 
 after(async () => {
   await disconnectDB();
-  if (mongod) {
-    await mongod.stop();
-  }
 });
 
-describe('Personal Money & Expense Tracker API (Real MongoDB)', () => {
+describe('Personal Money & Expense Tracker API (PostgreSQL)', () => {
   it('1. Rejects unauthenticated access to protected routes', async () => {
     const res = await request(app).get('/api/dashboard/summary');
     assert.equal(res.status, 401);

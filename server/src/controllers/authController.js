@@ -108,7 +108,7 @@ export async function login(req, res, next) {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const user = await User.findOne({ email: normalizedEmail }).select('+password');
+    const user = await User.findOneWithPassword({ email: normalizedEmail });
 
     if (!user || !(await user.comparePassword(password))) {
       return res.status(401).json({

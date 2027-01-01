@@ -1,6 +1,6 @@
 # Ledgerly — Personal Money & Expense Tracker
 
-A complete, production-ready full-stack **MERN** (MongoDB, Express.js, React, Node.js) web application for tracking your personal money balance, daily/weekly/monthly cash flow, and exact date-wise historical opening and closing balances in the **Asia/Kolkata (IST)** timezone.
+A complete full-stack **PERN** (PostgreSQL, Express.js, React, Node.js) web application for tracking your personal money balance, daily/weekly/monthly cash flow, and exact date-wise historical opening and closing balances in the **Asia/Kolkata (IST)** timezone.
 
 ---
 
@@ -94,7 +94,7 @@ expense-tracker/
 
 - **Node.js** v18+ (tested on Node v24)
 - **npm** v9+
-- **MongoDB** (either a local MongoDB Community Server or a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster)
+- **PostgreSQL** (local PostgreSQL or a hosted PostgreSQL provider such as Neon, Supabase, or AWS RDS)
 
 ---
 
@@ -136,7 +136,7 @@ Edit **`server/.env`**:
 ```env
 PORT=5000
 NODE_ENV=development
-MONGODB_URI=mongodb://127.0.0.1:27017/expense-tracker
+DATABASE_URL=postgresql://postgres:password@localhost:5432/expense_tracker
 JWT_SECRET=your_long_random_secret_key_here
 JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
@@ -151,12 +151,12 @@ VITE_API_URL=http://localhost:5000/api
 > **Security Tip:** Generate a strong `JWT_SECRET` with:
 > `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
 
-### 3. Configure MongoDB
+### 3. Configure PostgreSQL
 
-- **Local MongoDB**: Ensure `mongod` is running on `127.0.0.1:27017` and set `MONGODB_URI=mongodb://127.0.0.1:27017/expense-tracker`.
-- **MongoDB Atlas**: Create a cluster, allow your IP in Network Access, create a database user, and paste the connection string into `MONGODB_URI` in `server/.env`.
+- Create a PostgreSQL database locally or with a hosted provider, then set `DATABASE_URL` in `server/.env` to its connection string.
+- On startup, the API creates its `users` and `transactions` tables and indexes automatically.
 
-Indexes on `users` and `transactions` are created automatically by Mongoose when the server connects.
+The API creates the `users` and `transactions` tables and their indexes automatically when it connects.
 
 ### 4. Start the Application
 
@@ -203,7 +203,7 @@ Then open `http://localhost:5173` in your browser.
 
 ### Automated API Integration Tests
 
-The test suite runs against a real in-memory MongoDB instance via `mongodb-memory-server` and verifies authentication, user isolation, IST timezone boundaries, historical opening/closing balances, overspending protection, editing/deleting, filtering, dashboard, and all reports:
+The API integration suite uses a dedicated PostgreSQL database. Set `TEST_DATABASE_URL` to a disposable database before running it; the suite clears its tables at startup. It covers authentication, user isolation, IST timezone boundaries, historical balances, overspending protection, editing/deleting, filtering, dashboard, and reports:
 
 ```bash
 npm test

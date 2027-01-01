@@ -18,27 +18,25 @@ export function errorHandler(err, req, res, _next) {
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Internal server error';
 
-  // Mongoose invalid ObjectId
-  if (err.name === 'CastError' && err.kind === 'ObjectId') {
+  // PostgreSQL constraint violations
+  if (err.code === '23514' || err.code === '23503') {
     statusCode = 400;
-    message = 'Invalid ID format.';
+    message = 'The submitted data does not satisfy the required constraints.';
   }
 
-  // Mongoose validation error
-  if (err.name === 'ValidationError') {
-    statusCode = 400;
-    const messages = Object.values(err.errors).map((e) => e.message);
-    message = messages.join('. ');
-  }
-
-  // MongoDB duplicate key
-  if (err.code === 11000) {
+  // PostgreSQL duplicate key
+  if (err.code === '23505') {
     statusCode = 409;
-    const field = Object.keys(err.keyPattern || {})[0] || 'field';
+    const field = Object.keys(err.keyPattern || {})[0] || (err.constraint === 'users_email_key' ? 'email' : 'field');
     message =
       field === 'email'
         ? 'An account with this email already exists.'
         : `Duplicate value for ${field}.`;
+  }
+
+  if (err.code === '22P02' || err.code === '22007') {
+    statusCode = 400;
+    message = 'Invalid ID or date value.';
   }
 
   // JSON parse error

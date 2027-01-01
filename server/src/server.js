@@ -11,16 +11,16 @@ async function start() {
     console.error('Fatal: JWT_SECRET is not set in environment variables.');
     process.exit(1);
   }
-  if (!process.env.MONGODB_URI) {
-    console.error('Fatal: MONGODB_URI is not set in environment variables.');
+  if (!process.env.DATABASE_URL) {
+    console.error('Fatal: DATABASE_URL is not set in environment variables.');
     process.exit(1);
   }
 
-  await connectDB(process.env.MONGODB_URI);
-  console.log('Connected to MongoDB');
+  await connectDB(process.env.DATABASE_URL);
+  console.log('Connected to PostgreSQL');
 
   const app = createApp();
-  const server = app.listen(PORT, () => {
+  const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running on http://localhost:${PORT} (TZ: Asia/Kolkata)`);
   });
 
